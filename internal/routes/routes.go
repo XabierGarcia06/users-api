@@ -1,0 +1,11 @@
+package routes
+
+import (
+	"github.com/gin-gonic/gin"
+
+	"usersApi/internal/controllers"
+)
+
+func Register(router *gin.Engine, controller *controllers.UserController) {
+	router.GET("/users", controller.GetUsers)
+}

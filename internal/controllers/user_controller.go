@@ -50,3 +50,26 @@ func (ctrl *UserController) GetUserByID(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, user)
 }
+
+func (ctrl *UserController) CreateUser(c *gin.Context) {
+	var input models.CreateUserInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		return
+	}
+
+    user, err := ctrl.service.Create(input)
+	if err != nil{
+		switch {
+			case errors.Is(err, models.ErrEmailAlreadyExists):
+				c.JSON(http.StatusConflict, gin.H{"error": "email already exists"})
+			case errors.Is(err, models.ErrInvalidInput):
+				c.JSON(http.StatusBadRequest, gin.H{"error": "invalid input"})
+			default: 
+				log.Printf("error creating user: %v",err) 
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		}
+		return
+	}
+	c.JSON(http.StatusCreated, user) 
+}

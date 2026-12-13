@@ -5,6 +5,7 @@ import (
 
 	"database/sql"
 	"usersApi/internal/models"
+	"github.com/go-sql-driver/mysql"
 )
 
 type UserRepository struct {
@@ -53,4 +54,22 @@ func (r *UserRepository) GetByID(id int) (*models.User, error) {
 	}
 
 	return &u, nil
+}
+
+func (r *UserRepository) Create(input models.CreateUserInput) (*models.User, error) {
+	result, err := r.db.Exec("INSERT INTO users (name, surname, email) VALUES (?, ?, ?)", input.Name, input.Surname, input.Email)
+	if err != nil {
+		var mysqlErr *mysql.MySQLError
+		if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+			return nil, models.ErrEmailAlreadyExists
+		}
+		return nil, err
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil { 
+		return nil, err 
+	}
+
+	return r.GetByID(int(id))
 }

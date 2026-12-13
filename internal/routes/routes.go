@@ -8,4 +8,5 @@ import (
 
 func Register(router *gin.Engine, controller *controllers.UserController) {
 	router.GET("/users", controller.GetUsers)
+	router.GET("/users/:id", controller.GetUserByID)
 }

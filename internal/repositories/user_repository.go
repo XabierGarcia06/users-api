@@ -1,6 +1,8 @@
 package repositories
 
 import (
+	"errors"
+
 	"database/sql"
 	"usersApi/internal/models"
 )
@@ -35,4 +37,20 @@ func (r *UserRepository) GetAll() ([]models.User, error) {
 	}
 
 	return users, nil
+}
+
+func (r *UserRepository) GetByID(id int) (*models.User, error) {
+	var u models.User
+
+	err := r.db.QueryRow(
+		"SELECT id, name, surname, email, created_at FROM users WHERE id = ?", id,
+	).Scan(&u.ID, &u.Name, &u.Surname, &u.Email, &u.CreatedAt)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrUserNotFound
+		}
+		return nil, err
+	}
+
+	return &u, nil
 }

@@ -73,3 +73,30 @@ func (r *UserRepository) Create(input models.CreateUserInput) (*models.User, err
 
 	return r.GetByID(int(id))
 }
+
+func (r *UserRepository) Delete(id int) error {
+	result, err := r.db.Exec("DELETE FROM users WHERE id = ?", id)
+	if err != nil {
+		return err
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rows == 0 {
+		return models.ErrUserNotFound
+	}
+	return nil
+}
+
+func (r *UserRepository) Update(id int, input models.CreateUserInput) (*models.User, error) {
+	_, err := r.db.Exec("UPDATE users SET name = ?, surname = ?, email = ? WHERE id = ?", input.Name, input.Surname, input.Email, id)
+	if err != nil {
+		var mysqlErr *mysql.MySQLError
+		if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
+			return nil, models.ErrEmailAlreadyExists
+		}
+		return nil, err
+	}
+	return r.GetByID(id)
+}

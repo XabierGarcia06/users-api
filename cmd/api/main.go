@@ -1,6 +1,8 @@
 package main
 import (
 	"log"
+	"net/http"
+	"time"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/time/rate"
 	
@@ -36,8 +38,18 @@ func main() {
 
 	limiter := middleware.NewRateLimiter(rate.Limit(5), 10)
 	router.Use(limiter.Middleware())
+	router.Use(middleware.MaxBodySize(1 << 20))
 
 	routes.Register(router, controller)
 
-	log.Fatal(router.Run(":8080"))
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           router,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Fatal(srv.ListenAndServe())
 }

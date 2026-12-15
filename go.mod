@@ -5,6 +5,7 @@ go 1.27.4
 require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-sql-driver/mysql v1.11.0
+	golang.org/x/time v0.16.0
 )
 
 require (

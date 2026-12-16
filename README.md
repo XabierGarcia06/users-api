@@ -32,6 +32,15 @@ To stop it: `docker compose down`. To also delete the data and start from scratc
 | PUT | `/users/:id` | Update a user | 200 |
 | DELETE | `/users/:id` | Delete a user | 204 |
 
+Example:
+
+```bash
+curl -X POST http://localhost:8080/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ana","surname":"Lopez","email":"ana@gmail.com"}'
+```
+
+Possible errors: `400` (invalid data or id), `404` (user not found), `409` (email already exists), `429` (too many requests), `500` (server error).
 
 ## Data model
 
@@ -46,16 +55,6 @@ Each user is stored in the `users` table:
 | `created_at` | `TIMESTAMP DEFAULT CURRENT_TIMESTAMP` | Records when the user was created. The default value makes MySQL fill it in automatically, so the application does not have to set it and the client cannot fake it. |
 
 The table is created by `db/init.sql` the first time the MySQL container starts.
-
-Example:
-
-```bash
-curl -X POST http://localhost:8080/users \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Ana","surname":"Lopez","email":"ana@gmail.com"}'
-```
-
-Possible errors: `400` (invalid data or id), `404` (user not found), `409` (email already exists), `429` (too many requests), `500` (server error).
 
 ## Project structure
 

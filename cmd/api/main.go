@@ -1,18 +1,19 @@
 package main
+
 import (
+	"github.com/gin-gonic/gin"
+	"golang.org/x/time/rate"
 	"log"
 	"net/http"
 	"time"
-	"github.com/gin-gonic/gin"
-	"golang.org/x/time/rate"
-	
-	"usersApi/internal/database"
+
 	"usersApi/internal/config"
-	"usersApi/internal/repositories"
-	"usersApi/internal/services"
 	"usersApi/internal/controllers"
-	"usersApi/internal/routes"
+	"usersApi/internal/database"
 	"usersApi/internal/middleware"
+	"usersApi/internal/repositories"
+	"usersApi/internal/routes"
+	"usersApi/internal/services"
 )
 
 func main() {

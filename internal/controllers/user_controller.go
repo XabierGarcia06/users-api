@@ -2,13 +2,13 @@ package controllers
 
 import (
 	"errors"
+	"github.com/gin-gonic/gin"
 	"log"
 	"net/http"
 	"strconv"
-	"github.com/gin-gonic/gin"
 
-	"usersApi/internal/services"
 	"usersApi/internal/models"
+	"usersApi/internal/services"
 )
 
 type UserController struct {
@@ -21,10 +21,10 @@ func NewUserController(service *services.UserService) *UserController {
 
 func (ctrl *UserController) GetUsers(c *gin.Context) {
 	users, err := ctrl.service.GetAll()
-	if err != nil{
-		log.Printf("error getting users: %v",err)
+	if err != nil {
+		log.Printf("error getting users: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
-		return 
+		return
 	}
 	c.JSON(http.StatusOK, users)
 }
@@ -37,14 +37,14 @@ func (ctrl *UserController) GetUserByID(c *gin.Context) {
 	}
 
 	user, err := ctrl.service.GetByID(id)
-	if err != nil{
+	if err != nil {
 		switch {
-			case errors.Is(err, models.ErrUserNotFound): 
-				c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+		case errors.Is(err, models.ErrUserNotFound):
+			c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
 
-			default:
-				log.Printf("error getting users: %v",err) 
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		default:
+			log.Printf("error getting users: %v", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		}
 		return
 	}
@@ -58,20 +58,20 @@ func (ctrl *UserController) CreateUser(c *gin.Context) {
 		return
 	}
 
-    user, err := ctrl.service.Create(input)
-	if err != nil{
+	user, err := ctrl.service.Create(input)
+	if err != nil {
 		switch {
-			case errors.Is(err, models.ErrEmailAlreadyExists):
-				c.JSON(http.StatusConflict, gin.H{"error": "email already exists"})
-			case errors.Is(err, models.ErrInvalidInput):
-				c.JSON(http.StatusBadRequest, gin.H{"error": "invalid input"})
-			default: 
-				log.Printf("error creating user: %v", err) 
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		case errors.Is(err, models.ErrEmailAlreadyExists):
+			c.JSON(http.StatusConflict, gin.H{"error": "email already exists"})
+		case errors.Is(err, models.ErrInvalidInput):
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid input"})
+		default:
+			log.Printf("error creating user: %v", err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		}
 		return
 	}
-	c.JSON(http.StatusCreated, user) 
+	c.JSON(http.StatusCreated, user)
 }
 
 func (ctrl *UserController) DeleteUser(c *gin.Context) {
@@ -82,14 +82,14 @@ func (ctrl *UserController) DeleteUser(c *gin.Context) {
 	}
 
 	err = ctrl.service.Delete(id)
-	if err != nil{
+	if err != nil {
 		switch {
-			case errors.Is(err, models.ErrUserNotFound): 
-				c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+		case errors.Is(err, models.ErrUserNotFound):
+			c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
 
-			default:
-				log.Printf("error deleting user %d: %v", id, err) 
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		default:
+			log.Printf("error deleting user %d: %v", id, err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		}
 		return
 	}
@@ -109,20 +109,20 @@ func (ctrl *UserController) UpdateUser(c *gin.Context) {
 	}
 
 	user, err := ctrl.service.Update(id, input)
-	if err != nil{
+	if err != nil {
 		switch {
-			case errors.Is(err, models.ErrUserNotFound): 
-				c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+		case errors.Is(err, models.ErrUserNotFound):
+			c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
 
-			case errors.Is(err, models.ErrEmailAlreadyExists):
-				c.JSON(http.StatusConflict, gin.H{"error": "email already exists"})
+		case errors.Is(err, models.ErrEmailAlreadyExists):
+			c.JSON(http.StatusConflict, gin.H{"error": "email already exists"})
 
-			case errors.Is(err, models.ErrInvalidInput):
-				c.JSON(http.StatusBadRequest, gin.H{"error": "invalid input"})
+		case errors.Is(err, models.ErrInvalidInput):
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid input"})
 
-			default:
-				log.Printf("error modifying user %d: %v", id, err) 
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		default:
+			log.Printf("error modifying user %d: %v", id, err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
 		}
 		return
 	}

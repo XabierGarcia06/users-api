@@ -55,4 +55,3 @@ func (s *UserService) Update(id int, input models.CreateUserInput) (*models.User
 	}
 	return s.repo.Update(id, input)
 }
-

@@ -4,8 +4,8 @@ import (
 	"errors"
 
 	"database/sql"
-	"usersApi/internal/models"
 	"github.com/go-sql-driver/mysql"
+	"usersApi/internal/models"
 )
 
 type UserRepository struct {
@@ -67,8 +67,8 @@ func (r *UserRepository) Create(input models.CreateUserInput) (*models.User, err
 	}
 
 	id, err := result.LastInsertId()
-	if err != nil { 
-		return nil, err 
+	if err != nil {
+		return nil, err
 	}
 
 	return r.GetByID(int(id))

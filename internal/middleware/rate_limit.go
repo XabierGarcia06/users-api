@@ -23,7 +23,7 @@ func NewRateLimiter(r rate.Limit, burst int) *RateLimiter {
 	}
 }
 
-func (rl *RateLimiter) getLimiter(ip string) *rate.Limiter{
+func (rl *RateLimiter) getLimiter(ip string) *rate.Limiter {
 	rl.mu.Lock()
 	defer rl.mu.Unlock()
 
